@@ -1,0 +1,62 @@
+  {% extends "admin/layout.html" %}
+
+  {% block content %}
+  
+  <div class="main-content">
+        <section class="section">
+          <div class="section-body">
+            <div class="row">
+              <div class="col-12 col-md-6 col-lg-6">
+                
+                <div class="card">
+                  <form class="needs-validation" novalidate="">
+                    <div class="card-header">
+                      <h4>Teacher</h4>
+                    </div>
+                    <div class="card-body">
+                      <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" class="form-control" placeholder="Enter name" required="">
+                        <label>Email</label>
+                        <input type="text" class="form-control" placeholder="Enter email" required="">
+                        <label>Password</label>
+                        <input type="text" class="form-control" placeholder="Enter password" required="">
+                        <label>Confirm Password</label>
+                        <input type="text" class="form-control" placeholder="Confirm password" required="">
+                       <label for="phone">Phone Number:</label>
+<input 
+  class="form-control" 
+  type="tel" 
+  id="phone" 
+  name="phone"
+  pattern="[6-9]{1}[0-9]{9}"
+  maxlength="10"
+  required
+>
+                        
+                      </div>
+                      <div class="form-group">
+                        <label for="gender">Gender</label>
+                        <select class="form-control" name="gender" id="gender">
+                          <option value="">--Select--</option>
+                          <option value="Male">Male</option>
+                          <option value="Female">Female</option>
+                          <option value="Other">Other</option>
+                        </select>
+                      </div>
+                    </div>
+                    <div class="card-footer text-right">
+                      <button type="submit" class="btn btn-primary">Submit</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              
+                  </form>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+        </div>
+        {% endblock %}

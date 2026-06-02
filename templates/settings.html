@@ -1,0 +1,209 @@
+{% extends base_layout %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Settings</h1>
+        <div class="section-header-breadcrumb">
+            <div class="breadcrumb-item active"><a href="#">Dashboard</a></div>
+            <div class="breadcrumb-item">Settings</div>
+        </div>
+    </div>
+
+    <div class="section-body">
+        <h2 class="section-title">Account Settings</h2>
+        <p class="section-lead">
+            Manage your password, themes and notification preferences here.
+        </p>
+
+        <div class="row">
+            <div class="col-12 col-md-6 col-lg-6">
+                <div class="card">
+                    <form method="post" class="needs-validation" novalidate="">
+                        <div class="card-header">
+                            <h4>Change Password</h4>
+                        </div>
+                        <div class="card-body">
+                            {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                            {% for category, message in messages %}
+                            <div class="alert alert-{{ category }} alert-dismissible show fade">
+                                <div class="alert-body">
+                                    <button class="close" data-dismiss="alert">
+                                        <span>&times;</span>
+                                    </button>
+                                    {{ message }}
+                                </div>
+                            </div>
+                            {% endfor %}
+                            {% endif %}
+                            {% endwith %}
+
+                            <input type="hidden" name="action" value="update_password">
+                            <div class="form-group">
+                                <label>New Password</label>
+                                <input type="password" name="new_password" class="form-control" required>
+                                <div class="invalid-feedback">
+                                    Please fill in the new password.
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer text-right">
+                            <button class="btn btn-primary" type="submit">Save Changes</button>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Security Settings (2FA) -->
+                <div class="card">
+                    <form method="post" action="{{ url_for('settings') }}">
+                        <div class="card-header">
+                            <h4>Security Settings</h4>
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" name="action" value="update_security">
+                            <div class="form-group">
+                                <label class="d-block">Two-Factor Authentication (2FA)</label>
+                                <p class="text-muted text-small">Add an extra layer of security to your account by enabling Two-Factor Authentication via OTP.</p>
+                                <div class="custom-control custom-switch">
+                                    <input type="checkbox" name="two_factor" class="custom-control-input" id="customSwitch2FA" {% if settings.get('two_factor') %}checked{% endif %}>
+                                    <label class="custom-control-label" for="customSwitch2FA">Enable 2FA</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-footer text-right">
+                            <button class="btn btn-primary" type="submit">Update Security</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Web Preferences -->
+                <div class="card">
+                    <form method="post" action="{{ url_for('settings') }}">
+                        <div class="card-header">
+                            <h4>Platform Preferences</h4>
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" name="action" value="update_preferences">
+                            <div class="form-group mt-2">
+                                <label>Language</label>
+                                <select name="language" class="form-control selectric">
+                                    <option {% if settings.get('language') == 'English (US)' %}selected{% endif %}>English (US)</option>
+                                    <option {% if settings.get('language') == 'Spanish' %}selected{% endif %}>Spanish</option>
+                                    <option {% if settings.get('language') == 'French' %}selected{% endif %}>French</option>
+                                    <option {% if settings.get('language') == 'Hindi' %}selected{% endif %}>Hindi</option>
+                                </select>
+                            </div>
+                            <div class="form-group mt-2">
+                                <label>Timezone</label>
+                                <select name="timezone" class="form-control selectric">
+                                    <option {% if settings.get('timezone') == '(GMT-08:00) Pacific Time' %}selected{% endif %}>(GMT-08:00) Pacific Time</option>
+                                    <option {% if settings.get('timezone') == '(GMT-05:00) Eastern Time' %}selected{% endif %}>(GMT-05:00) Eastern Time</option>
+                                    <option {% if settings.get('timezone') == '(GMT+05:30) India Standard Time' %}selected{% endif %}>(GMT+05:30) India Standard Time</option>
+                                    <option {% if settings.get('timezone') == '(GMT+00:00) London' %}selected{% endif %}>(GMT+00:00) London</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="card-footer text-right">
+                            <button class="btn btn-primary" type="submit">Save Preferences</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-6 col-lg-6">
+                <!-- Notifications Setting -->
+                <div class="card">
+                    <form method="post" action="{{ url_for('settings') }}">
+                        <div class="card-header">
+                            <h4>Notification Preferences</h4>
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" name="action" value="update_notifications">
+                            <div class="form-group">
+                                <div class="control-label">Email Notifications</div>
+                                <label class="custom-switch mt-2">
+                                    <input type="checkbox" name="email_notif" class="custom-switch-input" {% if settings.get('email_notif', 1) %}checked{% endif %}>
+                                    <span class="custom-switch-indicator"></span>
+                                    <span class="custom-switch-description">Receive alerts for new updates</span>
+                                </label>
+                            </div>
+                            <div class="form-group mb-0">
+                                <div class="control-label">SMS Notifications</div>
+                                <label class="custom-switch mt-2">
+                                    <input type="checkbox" name="sms_notif" class="custom-switch-input" {% if settings.get('sms_notif') %}checked{% endif %}>
+                                    <span class="custom-switch-indicator"></span>
+                                    <span class="custom-switch-description">Allow system to send SMS</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="card-footer text-right">
+                            <button class="btn btn-primary" type="submit">Update Preferences</button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Theme settings -->
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Theme Preferences</h4>
+                    </div>
+                    <div class="card-body">
+                        <p>You can toggle dark and light modes directly from the top navigation bar by clicking on the Sun/Moon icon.</p>
+                        <div class="alert alert-light mt-2 mb-0">
+                            Current mode is handled seamlessly via local storage on your device.
+                        </div>
+                    </div>
+                </div>
+
+                {% if session.get('role') == 'student' %}
+                <!-- Student Features -->
+                <div class="card card-primary">
+                    <form method="post" action="{{ url_for('settings') }}">
+                        <div class="card-header">
+                            <h4>Student Preferences</h4>
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" name="action" value="update_student_features">
+                            <div class="form-group">
+                                <div class="control-label">Public Profile</div>
+                                <label class="custom-switch mt-2">
+                                    <input type="checkbox" name="privacy_profile" class="custom-switch-input" {% if settings.get('privacy_profile', 1) %}checked{% endif %}>
+                                    <span class="custom-switch-indicator"></span>
+                                    <span class="custom-switch-description">Allow classmates to view your basic profile</span>
+                                </label>
+                            </div>
+                            <div class="form-group mb-0">
+                                <div class="control-label">Assignment Reminders</div>
+                                <label class="custom-switch mt-2">
+                                    <input type="checkbox" name="assignment_alerts" class="custom-switch-input" {% if settings.get('assignment_alerts', 1) %}checked{% endif %}>
+                                    <span class="custom-switch-indicator"></span>
+                                    <span class="custom-switch-description">Get alerts for upcoming deadlines</span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="card-footer text-right">
+                            <button class="btn btn-primary" type="submit">Update Student Settings</button>
+                        </div>
+                    </form>
+                </div>
+                {% endif %}
+
+                <!-- Danger Zone -->
+                <div class="card card-danger">
+                    <form method="post" action="{{ url_for('settings') }}">
+                        <div class="card-header">
+                            <h4 class="text-danger">Danger Zone</h4>
+                        </div>
+                        <div class="card-body">
+                            <input type="hidden" name="action" value="delete_account">
+                            <p class="text-muted">Deleting your account is a permanent action and cannot be undone. All your data, including lecture attendance, assignments, and profile details will be permanently removed.</p>
+                            <button class="btn btn-danger" type="submit" onclick="return confirm('Are you absolutely sure you want to request account deletion?')">Delete Account</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

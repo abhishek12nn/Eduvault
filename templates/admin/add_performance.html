@@ -1,0 +1,70 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Student Performance Evaluation</h1>
+    </div>
+
+    <div class="section-body">
+        <div class="row">
+            <div class="col-12 col-md-8 offset-md-2">
+                <div class="card card-primary">
+                    <form action="{{ url_for('save_performance') }}" method="POST">
+                        <div class="card-header">
+                            <h4>Overall Progress Report</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="form-group">
+                                <label>Student</label>
+                                <select name="student_id" class="form-control" title="Select a student" required>
+                                    <option value="" disabled selected>Select Student</option>
+                                    {% for s in students %}
+                                    <option value="{{ s.id }}">{{ s.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-6">
+                                    <label>Cumulative GPA</label>
+                                    <input type="text" name="gpa" class="form-control" placeholder="e.g., 3.8">
+                                </div>
+                                <div class="form-group">
+                                    <label>Semester</label>
+                                    <select name="semester" class="form-control">
+                                        <option value="1">Semester 1</option>
+                                        <option value="2">Semester 2</option>
+                                        <option value="3">Semester 3</option>
+                                        <option value="4">Semester 4</option>
+                                        <option value="5">Semester 5</option>
+                                        <option value="6">Semester 6</option>
+                                        <option value="7">Semester 7</option>
+                                        <option value="8">Semester 8</option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-6">
+                                    <label>Behavior Rating</label>
+                                    <select name="behavior" class="form-control" title="Select behavior rating">
+                                        <option>Excellent</option>
+                                        <option>Good</option>
+                                        <option>Average</option>
+                                        <option>Poor</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Teacher Remarks</label>
+                                <textarea name="remarks" class="form-control" rows="4"
+                                    placeholder="How is the student doing in class?"></textarea>
+                            </div>
+                        </div>
+                        <div class="card-footer text-right">
+                            <button type="submit" class="btn btn-success">Update Performance</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

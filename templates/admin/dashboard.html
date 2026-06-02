@@ -1,0 +1,205 @@
+{% extends "admin/layout.html" %} {% block content %}
+<section class="section">
+  <div class="row">
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-xs-12">
+      <a href="{{ url_for('students_table') }}">
+        <div class="card">
+          <div class="card-statistic-4">
+            <div class="row">
+              <div class="col-6 pr-0 pt-3">
+                <div class="card-content">
+                  <h5 class="font-15">Total Students</h5>
+                  <h2 class="mb-3 font-18">
+                    {{ total_students | default(0) }}
+                  </h2>
+                </div>
+              </div>
+              <div class="col-6 pl-0">
+                <div class="banner-img">
+                  <img
+                    src="/static/admin/assets/img/banner/1.png"
+                    alt="students"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-xs-12">
+      <a href="{{ url_for('teachers_table') }}">
+        <div class="card">
+          <div class="card-statistic-4">
+            <div class="row">
+              <div class="col-6 pr-0 pt-3">
+                <div class="card-content">
+                  <h5 class="font-15">Total Teachers</h5>
+                  <h2 class="mb-3 font-18">
+                    {{ total_teachers | default(0) }}
+                  </h2>
+                </div>
+              </div>
+              <div class="col-6 pl-0">
+                <div class="banner-img">
+                  <img
+                    src="/static/admin/assets/img/banner/2.png"
+                    alt="teachers"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    {# <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-xs-12">
+      <a href="{{ url_for('courses') }}">
+        <div class="card">
+          <div class="card-statistic-4">
+            <div class="row">
+              <div class="col-6 pr-0 pt-3">
+                <div class="card-content">
+                  <h5 class="font-15">Active Courses</h5>
+                  <h2 class="mb-3 font-18">{{ total_courses | default(0) }}</h2>
+                </div>
+              </div>
+              <div class="col-6 pl-0">
+                <div class="banner-img">
+                  <img
+                    src="/static/admin/assets/img/banner/3.png"
+                    alt="courses"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div> #}
+
+    <div class="col-xl-3 col-lg-6 col-md-6 col-sm-6 col-xs-12">
+      <a href="{{ url_for('attendance_table') }}">
+        <div class="card">
+          <div class="card-statistic-4">
+            <div class="row">
+              <div class="col-6 pr-0 pt-3">
+                <div class="card-content">
+                  <h5 class="font-15">Attendance</h5>
+                  <h2 class="mb-3 font-18">Live</h2>
+                </div>
+              </div>
+              <div class="col-6 pl-0">
+                <div class="banner-img">
+                  <img
+                    src="/static/admin/assets/img/banner/4.png"
+                    alt="attendance"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </a>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12 col-md-12 col-lg-12">
+      <div class="card">
+        <div class="card-header">
+          <h4>Student Growth Overview</h4>
+        </div>
+        <div class="card-body">
+          <canvas id="studentChart" height="100"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-12 col-md-6 col-lg-4">
+      <div class="card">
+        <div class="card-header">
+          <h4>User Distribution</h4>
+        </div>
+        <div class="card-body">
+          <canvas id="userPieChart" height="250"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-12 col-md-6 col-lg-8">
+      <div class="card">
+        <div class="card-header">
+          <h4>Attendance Trends (Last 5 Days)</h4>
+        </div>
+        <div class="card-body">
+          <canvas id="attendanceBarChart" height="250"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %} {% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+      // 1. Student Growth (Static Example)
+      const ctxGrowth = document.getElementById("studentChart");
+      if (ctxGrowth) {
+          new Chart(ctxGrowth, {
+              type: "line", // Line chart growth ke liye better hota hai
+              data: {
+                  labels: ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+                  datasets: [{
+                      label: "Students Registered",
+                      data: [12, 19, 8, 15, 22, 30],
+                      borderColor: "#6777ef",
+                      backgroundColor: "rgba(103, 119, 239, 0.1)",
+                      fill: true,
+                      tension: 0.4
+                  }]
+              }
+          });
+      }
+
+      // 2. Pie Chart Logic (From Python Data)
+      var ctxPie = document.getElementById('userPieChart').getContext('2d');
+      var userPieChart = new Chart(ctxPie, {
+          type: 'pie',
+          data: {
+              labels: ['Students', 'Teachers'],
+              datasets: [{
+                  data: [{{ s_count | default(0) }}, {{ t_count | default(0) }}],
+                  backgroundColor: ['#6777ef', '#ffa426'],
+              }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      // 3. Attendance Bar Chart Logic (From Python Data)
+      var ctxBar = document.getElementById('attendanceBarChart').getContext('2d');
+      var attendanceBarChart = new Chart(ctxBar, {
+          type: 'bar',
+          data: {
+              labels: {{ dates | default([]) | tojson }},
+              datasets: [{
+                  label: 'Present Students',
+                  data: {{ counts | default([]) | tojson }},
+                  backgroundColor: '#6777ef',
+                  borderRadius: 5,
+              }]
+          },
+          options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              scales: {
+                  y: { beginAtZero: true }
+              }
+          }
+      });
+  });
+</script>
+{% endblock %}

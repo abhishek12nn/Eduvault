@@ -1,0 +1,90 @@
+{% extends 'user/student_layout.html' %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Attend Lectures</h1>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible show fade">
+        <div class="alert-body">
+            <button class="close" data-dismiss="alert"><span>&times;</span></button>
+            {{ message }}
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card card-primary">
+                <div class="card-header">
+                    <h4>Active Lectures for Your Semester</h4>
+                    <div class="card-header-action">
+                        <span class="badge badge-primary">Pulse Live</span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    {% if lectures %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Instructor</th>
+                                    <th>Date</th>
+                                    <th>Start Time</th>
+                                    <th>Status</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for l in lectures %}
+                                <tr>
+                                    <td>{{ l.subject }}</td>
+                                    <td>{{ l.teacher_name }}</td>
+                                    <td>{{ l.lecture_date }}</td>
+                                    <td>{{ l.start_time }}</td>
+                                    <td>
+                                        <span class="badge badge-success">Live Now</span>
+                                    </td>
+                                    <td>
+                                        {% if l.joined == 0 %}
+                                        <!-- <form action="{{ url_for('join_lecture', lecture_id=l.id) }}" method="POST" -->
+                                    <form action="{{ url_for('join_lecture', lecture_id=l.id) }}" method="POST" style="display:inline;">
+                                            <button type="submit" class="btn btn-primary btn-round">Join Now</button>
+                                        </form>
+                                        {% else %}
+                                        <div class="btn-group">
+                                            <button class="btn btn-success btn-round disabled">Joined</button>
+                                           <form action="{{ url_for('leave_lecture', lecture_id=l.id) }}" method="POST" style="display:inline;">
+    <button type="submit" class="btn btn-warning btn-round"
+        onclick="return confirm('Leave this lecture?')">Leave</button>
+</form>
+                                        </div>
+                                        {% endif %}
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="empty-state" data-height="400">
+                        <div class="empty-state-icon">
+                            <i class="fas fa-video-slash"></i>
+                        </div>
+                        <h2>No active lectures found</h2>
+                        <p class="lead">Check back later when your instructor starts a session.</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

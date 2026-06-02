@@ -1,0 +1,104 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Students Overview</h1>
+    </div>
+
+    <div class="section-body">
+        <div class="row">
+            <div class="col-12 col-md-4 col-lg-4">
+                <div class="card card-statistic-1">
+                    <div class="card-icon bg-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="card-wrap">
+                        <div class="card-header">
+                            <h4>Total Students</h4>
+                        </div>
+                        <div class="card-body">
+                            {{ students|length }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12 col-lg-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Semester-wise Distribution</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-bordered table-md">
+                                <thead>
+                                    <tr>
+                                        <th>Semester</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in sem_count %}
+                                    <tr>
+                                        <td>{{ row.semester }}</td>
+                                        <td>
+                                            <div class="badge badge-success">{{ row.total }}</div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-lg-8">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>All Students List</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover table-md">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Roll</th>
+                                        <th>Semester</th>
+                                        <th>Email</th>
+                                        <th>Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for student in students %}
+                                    <tr>
+                                        <td>{{ student.id }}</td>
+                                        <td><strong>{{ student.name }}</strong></td>
+                                        <td>{{ student.roll }}</td>
+                                        <td>{{ student.semester }}</td>
+                                        <td>{{ student.email }}</td>
+                                        <td>
+                                            <form action="{{ url_for('delete_student', id=student.id) }}" method="POST" style="display:inline;">
+                                                <button type="submit" class="btn btn-outline-danger btn-sm" onclick="return confirm('Are you sure you want to remove this teacher?');" title="Remove Teacher">
+                                                    <i class="fas fa-trash-alt"></i> Remove
+                                                </button>
+                                            </form>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

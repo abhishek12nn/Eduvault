@@ -1,0 +1,56 @@
+<!-- {% extends "admin/layout.html" %}
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Submitted Assignments</h1>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h4>Archive of Completed Tasks</h4>
+        </div>
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Title</th>
+                            <th>Subject</th>
+                            <th>Class</th>
+                            <th>File</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for a in assignments %}
+                        <tr>
+                            <td>{{ a.title }}</td>
+                            <td>{{ a.subject }}</td>
+                            <td>{{ a.class }}</td>
+                            <td>
+                                <a href="{{ url_for('static', filename='uploads/' + a.filename) }}" 
+                                   class="btn btn-info btn-sm" target="_blank">
+                                   <i class="fas fa-eye"></i> View File
+                                </a>
+                            </td>
+                            <td>
+                                <form method="POST" action="{{ url_for('delete_assignment', id=a.id) }}" style="display:inline;">
+                                    <button class="btn btn-danger btn-sm" onclick="return confirm('Delete permanently?')">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        {% if not assignments %}
+                        <tr>
+                            <td colspan="5" class="text-center p-4">No completed assignments found.</td>
+                        </tr>
+                        {% endif %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %} -->

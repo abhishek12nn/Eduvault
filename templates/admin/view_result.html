@@ -1,0 +1,42 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>All Examination Results</h1>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-striped">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Roll</th>
+                            <th>Subject</th>
+                            <th>Semester</th>
+                            <th>Score</th>
+                            <th>GPA</th>
+                            <th>Exam Type</th>
+                            <th>Date Added</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for r in results %}
+                        <tr>
+                            <td>{{ r.name }}</td>
+                            <td>{{ r.roll }}</td>
+                            <td>{{ r.subject }}</td>
+                            <td>{{ r.semester }}</td>
+                            <td><strong>{{ r.marks_obtained }}</strong> / {{ r.total_marks }}</td>
+                            <td><span class="badge badge-success">{{ r.gpa if r.gpa else 'N/A' }}</span></td>
+                            <td><span class="badge badge-info">{{ r.exam_type }}</span></td>
+                            <td>{{ r.created_at.strftime('%Y-%m-%d') if r.created_at else 'N/A' }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

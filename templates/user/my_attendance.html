@@ -1,0 +1,216 @@
+{% extends "user/student_layout.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>My Attendance</h1>
+        <div class="section-header-breadcrumb">
+            <div class="breadcrumb-item active"><a href="{{ url_for('student_dashboard') }}">Dashboard</a></div>
+            <div class="breadcrumb-item">Attendance</div>
+        </div>
+    </div>
+
+    <!-- Stat Cards -->
+    <div class="row">
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+            <div class="card card-statistic-1">
+                <div class="card-icon bg-primary"><i class="fas fa-calendar-alt"></i></div>
+                <div class="card-wrap">
+                    <div class="card-header"><h4>Total Days</h4></div>
+                    <div class="card-body">{{ total_days }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+            <div class="card card-statistic-1">
+                <div class="card-icon bg-success"><i class="fas fa-check"></i></div>
+                <div class="card-wrap">
+                    <div class="card-header"><h4>Present</h4></div>
+                    <div class="card-body">{{ present_days }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+            <div class="card card-statistic-1">
+                <div class="card-icon bg-danger"><i class="fas fa-times"></i></div>
+                <div class="card-wrap">
+                    <div class="card-header"><h4>Absent</h4></div>
+                    <div class="card-body">{{ absent_days }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+            <div class="card card-statistic-1">
+                <div class="card-icon bg-warning"><i class="fas fa-percentage"></i></div>
+                <div class="card-wrap">
+                    <div class="card-header"><h4>Overall %</h4></div>
+                    <div class="card-body">{{ pct }}%</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card">
+                <div class="card-header"><h4>Attendance Overview</h4></div>
+                <div class="card-body">
+                    <canvas id="attendancePieChart" height="220"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header"><h4>Monthly Attendance Trend</h4></div>
+                <div class="card-body">
+                    <canvas id="monthlyTrendChart" height="160"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Progress Bar -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <h6 class="mb-2">Overall Attendance Progress</h6>
+                    <div class="progress" style="height: 25px;">
+                        <div class="progress-bar {{ 'bg-success' if pct >= 75 else 'bg-warning' if pct >= 50 else 'bg-danger' }}" 
+                             role="progressbar" style="width: {{ pct }}%;" 
+                             aria-valuenow="{{ pct }}" aria-valuemin="0" aria-valuemax="100">
+                            {{ pct }}%
+                        </div>
+                    </div>
+                    <small class="text-muted mt-1 d-block">
+                        {% if pct >= 75 %}
+                            <i class="fas fa-check-circle text-success"></i> Good attendance! Keep it up.
+                        {% elif pct >= 50 %}
+                            <i class="fas fa-exclamation-triangle text-warning"></i> Attendance is below optimal. Try to improve.
+                        {% else %}
+                            <i class="fas fa-times-circle text-danger"></i> Low attendance! You may face issues.
+                        {% endif %}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Attendance Records Table -->
+    <div class="section-body">
+        <div class="row mb-3">
+            <div class="col-md-5">
+                <form id="dateFilterForm" method="GET" action="{{ url_for('my_attendance') }}">
+                    <div class="input-group">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text"><i class="fas fa-calendar-alt"></i></span>
+                        </div>
+                        <input type="date" name="date" class="form-control" value="{{ filter_date or '' }}" onchange="this.form.submit()">
+                        {% if filter_date %}
+                        <div class="input-group-append">
+                            <a href="{{ url_for('my_attendance') }}" class="btn btn-danger" style="line-height: 2.2;">Clear</a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <h4>
+                    Daily Attendance Records
+                    {% if filter_date %} <span class="text-primary">(Filtered: {{ filter_date }})</span> {% endif %}
+                </h4>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>S.No</th>
+                                <th>Date</th>
+                                <th>Day</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td>{{ loop.index }}</td>
+                                <td>{{ record.attendance_date }}</td>
+                                <td>{{ record.attendance_date.strftime('%A') if record.attendance_date.strftime is defined else '' }}</td>
+                                <td>
+                                    {% if record.status == 'Present' %}
+                                        <div class="badge badge-success"><i class="fas fa-check mr-1"></i>Present</div>
+                                    {% else %}
+                                        <div class="badge badge-danger"><i class="fas fa-times mr-1"></i>Absent</div>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center p-3">No attendance records found.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // 1. Pie/Doughnut Chart
+    new Chart(document.getElementById('attendancePieChart'), {
+        type: 'doughnut',
+        data: {
+            labels: ['Present', 'Absent'],
+            datasets: [{
+                data: [{{ present_days }}, {{ absent_days }}],
+                backgroundColor: ['#47c363', '#fc544b'],
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { position: 'bottom' } },
+            cutout: '60%'
+        }
+    });
+
+    // 2. Monthly Trend Bar Chart
+    new Chart(document.getElementById('monthlyTrendChart'), {
+        type: 'bar',
+        data: {
+            labels: {{ month_labels | default([]) | tojson }},
+            datasets: [
+                {
+                    label: 'Present',
+                    data: {{ month_present | default([]) | tojson }},
+                    backgroundColor: 'rgba(71, 195, 99, 0.7)',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Absent',
+                    data: {{ month_absent | default([]) | tojson }},
+                    backgroundColor: 'rgba(252, 84, 75, 0.7)',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            scales: {
+                x: { stacked: true },
+                y: { stacked: true, beginAtZero: true }
+            },
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+</script>
+{% endblock %}

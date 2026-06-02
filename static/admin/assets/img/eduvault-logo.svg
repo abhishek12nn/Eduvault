@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="vaultGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a3a6b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#2563eb;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#fbbf24;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="110%">
+      <stop offset="0%" style="stop-color:#1e40af;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1a3a6b;stop-opacity:1" />
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+      <feDropShadow dx="0" dy="3" stdDeviation="4" flood-color="#00000033"/>
+    </filter>
+  </defs>
+
+  <!-- Outer circle background -->
+  <circle cx="100" cy="100" r="95" fill="url(#vaultGrad)" filter="url(#shadow)"/>
+  <circle cx="100" cy="100" r="90" fill="none" stroke="#ffffff22" stroke-width="1.5"/>
+
+  <!-- Vault door body -->
+  <rect x="38" y="48" width="124" height="110" rx="10" ry="10" fill="url(#shieldGrad)" stroke="#f59e0b" stroke-width="2.5"/>
+
+  <!-- Vault door inner panel -->
+  <rect x="48" y="58" width="104" height="90" rx="6" ry="6" fill="#0f2057" stroke="#1e40af" stroke-width="1.5"/>
+
+  <!-- Book pages (open book inside vault) -->
+  <!-- Left page -->
+  <path d="M58 100 Q70 90 80 100 L80 135 Q70 128 58 135 Z" fill="#ffffff" opacity="0.95"/>
+  <!-- Right page -->
+  <path d="M80 100 Q90 90 122 100 L122 135 Q90 128 80 135 Z" fill="#f0f4ff" opacity="0.95"/>
+  <!-- Book spine -->
+  <line x1="80" y1="100" x2="80" y2="135" stroke="#c7d2fe" stroke-width="1.5"/>
+  <!-- Book lines - left page -->
+  <line x1="62" y1="110" x2="76" y2="108" stroke="#6777ef" stroke-width="1" opacity="0.8"/>
+  <line x1="62" y1="117" x2="76" y2="115" stroke="#6777ef" stroke-width="1" opacity="0.8"/>
+  <line x1="62" y1="124" x2="76" y2="122" stroke="#6777ef" stroke-width="1" opacity="0.8"/>
+  <!-- Book lines - right page -->
+  <line x1="84" y1="108" x2="118" y2="108" stroke="#6777ef" stroke-width="1" opacity="0.8"/>
+  <line x1="84" y1="115" x2="118" y2="115" stroke="#6777ef" stroke-width="1" opacity="0.8"/>
+  <line x1="84" y1="122" x2="110" y2="122" stroke="#6777ef" stroke-width="1" opacity="0.8"/>
+
+  <!-- Vault dial/lock wheel -->
+  <circle cx="141" cy="80" r="14" fill="#f59e0b" stroke="#fbbf24" stroke-width="2"/>
+  <circle cx="141" cy="80" r="9" fill="#1a3a6b" stroke="#f59e0b" stroke-width="1.5"/>
+  <circle cx="141" cy="80" r="3" fill="#f59e0b"/>
+  <!-- Dial notches -->
+  <line x1="141" y1="66" x2="141" y2="71" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <line x1="141" y1="89" x2="141" y2="94" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <line x1="127" y1="80" x2="132" y2="80" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <line x1="150" y1="80" x2="155" y2="80" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/>
+  <!-- Dial pointer -->
+  <line x1="141" y1="80" x2="141" y2="72" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+
+  <!-- Vault handle -->
+  <rect x="34" y="88" width="6" height="18" rx="3" fill="url(#goldGrad)" stroke="#d97706" stroke-width="1"/>
+
+  <!-- Small bolts on corners -->
+  <circle cx="54" cy="64" r="3.5" fill="#2563eb" stroke="#f59e0b" stroke-width="1.2"/>
+  <circle cx="146" cy="64" r="3.5" fill="#2563eb" stroke="#f59e0b" stroke-width="1.2"/>
+  <circle cx="54" cy="142" r="3.5" fill="#2563eb" stroke="#f59e0b" stroke-width="1.2"/>
+  <circle cx="146" cy="142" r="3.5" fill="#2563eb" stroke="#f59e0b" stroke-width="1.2"/>
+
+  <!-- "EV" subtle monogram at bottom of vault -->
+  <text x="100" y="155" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#f59e0b" letter-spacing="2" font-weight="bold" opacity="0.9">EduVault</text>
+</svg>

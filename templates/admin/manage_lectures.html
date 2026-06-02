@@ -1,0 +1,248 @@
+{% extends 'admin/layout.html' %}
+
+{% block content %}
+<style>
+  @keyframes pulse-live {
+    0% {
+      box-shadow: 0 0 0 0 rgba(71, 195, 99, .7);
+    }
+
+    70% {
+      box-shadow: 0 0 0 10px rgba(71, 195, 99, 0);
+    }
+
+    100% {
+      box-shadow: 0 0 0 0 rgba(71, 195, 99, 0);
+    }
+  }
+
+  .badge-live {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background-color: #28a745;
+    color: #fff;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    animation: pulse-live 1.5s infinite;
+  }
+
+  .badge-live .dot {
+    width: 8px;
+    height: 8px;
+    background: #fff;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .badge-completed {
+    background: #6c757d;
+    color: #fff;
+    padding: 4px 9px;
+    border-radius: 12px;
+    font-size: 12px;
+  }
+
+  .active-lecture-row {
+    background-color: rgba(71, 195, 99, .07) !important;
+  }
+</style>
+
+<section class="section">
+  <div class="section-header">
+    <h1><i class="fas fa-chalkboard-teacher mr-2"></i>Manage Lectures</h1>
+    <div class="section-header-breadcrumb">
+      <div class="breadcrumb-item"><a href="{{ url_for('dashboard') }}">Dashboard</a></div>
+      <div class="breadcrumb-item active">Manage Lectures</div>
+    </div>
+  </div>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+  {% for category, message in messages %}
+  <div class="alert alert-{{ category }} alert-dismissible show fade">
+    <div class="alert-body">
+      <button class="close" data-dismiss="alert"><span>&times;</span></button>
+      <strong>{{ message }}</strong>
+    </div>
+  </div>
+  {% endfor %}
+  {% endif %}
+  {% endwith %}
+
+  {% if active_count > 0 %}
+  <div class="alert alert-success">
+    <i class="fas fa-circle mr-1"></i>
+    <strong>{{ active_count }} lecture(s) currently LIVE.</strong>
+    Students can see and join them right now. Page auto-refreshes every 30s.
+  </div>
+  {% endif %}
+
+
+  <div class="row">
+    <!-- ── Start Lecture Form ── -->
+    <div class="col-12 col-md-4">
+      <div class="card card-primary">
+        <div class="card-header">
+          <h4><i class="fas fa-play-circle mr-2"></i>Start a New Lecture</h4>
+        </div>
+        <div class="card-body">
+          <form action="{{ url_for('start_lecture') }}" method="POST">
+            <div class="form-group">
+              <label>Subject</label>
+              {% if subjects %}
+              <select name="subject" class="form-control" required>
+                <option value="" disabled selected>-- Select Subject --</option>
+                {% for sub in subjects %}
+                <option value="{{ sub.course_name }}">{{ sub.course_name }}</option>
+                {% endfor %}
+              </select>
+              {% else %}
+              <input type="text" name="subject" class="form-control" placeholder="e.g. Mathematics" required>
+              {% endif %}
+            </div>
+            <div class="form-group">
+              <label>Semester</label>
+              <select name="semester" class="form-control" required>
+                <option value="" disabled selected>-- Select Semester --</option>
+                <option value="1">Semester 1</option>
+                <option value="2">Semester 2</option>
+                <option value="3">Semester 3</option>
+                <option value="4">Semester 4</option>
+                <option value="5">Semester 5</option>
+                <option value="6">Semester 6</option>
+                <option value="7">Semester 7</option>
+                <option value="8">Semester 8</option>
+              </select>
+            </div>
+            <button type="submit" class="btn btn-success btn-block btn-lg" id="startBtn">
+              <i class="fas fa-satellite-dish mr-2"></i>Go Live Now
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="card">
+        <div class="card-header">
+          <h4>Quick Stats</h4>
+        </div>
+        <div class="card-body text-center">
+          <div class="row">
+            <div class="col-6">
+              <h2 class="text-success">{{ lectures | selectattr('status','equalto','Active') | list | length }}</h2>
+              <small class="text-muted">Live Now</small>
+            </div>
+            <div class="col-6">
+              <h2 class="text-secondary">{{ lectures | selectattr('status','equalto','Completed') | list | length }}
+              </h2>
+              <small class="text-muted">Completed</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Lectures Table ── -->
+    <div class="col-12 col-md-8">
+      <div class="card">
+        <div class="card-header">
+          <h4><i class="fas fa-list mr-2"></i>All Lectures
+            {% if active_count > 0 %}
+            <span class="badge badge-success ml-2">{{ active_count }} Live</span>
+            {% endif %}
+          </h4>
+          <div class="card-header-action">
+            <small class="text-muted" id="refreshTimer"></small>
+          </div>
+        </div>
+        <div class="card-body p-0">
+          {% if lectures %}
+          <div class="table-responsive">
+            <table class="table table-hover mb-0">
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>By</th>
+                  <th>Sem</th>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Students</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for l in lectures %}
+                <tr class="{{ 'active-lecture-row' if l.status == 'Active' else '' }}">
+                  <td><strong>{{ l.subject }}</strong></td>
+                  <td>{{ l.teacher_name }}</td>
+                  <td>Sem {{ l.semester }}</td>
+                  <td>{{ l.lecture_date }}</td>
+                  <td>{{ l.start_time }}{% if l.end_time %} – {{ l.end_time }}{% endif %}</td>
+                  <td>
+                    <span class="badge badge-primary">{{ l.students_joined }} joined</span>
+                  </td>
+                  <td>
+                    {% if l.status == 'Active' %}
+                    <span class="badge-live"><span class="dot"></span>LIVE</span>
+                    {% else %}
+                    <span class="badge-completed">Completed</span>
+                    {% endif %}
+                  </td>
+                  <td>
+                    <a href="{{ url_for('view_lecture_attendance', lecture_id=l.id) }}" class="btn btn-info btn-sm">
+                      <i class="fas fa-users"></i> Logs
+                    </a>
+                    {% if l.status == 'Active' %}
+                    <form action="{{ url_for('end_lecture', lecture_id=l.id) }}" method="POST" style="display:inline;">
+                      <button type="submit" class="btn btn-danger btn-sm"
+                        onclick="return confirm('End this lecture? Students will no longer see it.')">
+                        <i class="fas fa-stop-circle"></i> End
+                      </button>
+                    </form>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <div class="empty-state" data-height="350">
+            <div class="empty-state-icon"><i class="fas fa-chalkboard"></i></div>
+            <h2>No Lectures Yet</h2>
+            <p class="lead">Start your first live lecture using the form on the left.</p>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Show spinner on form submit
+  document.querySelector('form').addEventListener('submit', function () {
+    const btn = document.getElementById('startBtn');
+    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Starting...';
+    btn.disabled = true;
+  });
+
+  // Auto-refresh when there are active lectures
+  var activeCount = {{ active_count }};
+  if (activeCount > 0) {
+    let secs = 30;
+    const timer = document.getElementById('refreshTimer');
+    setInterval(function () {
+      secs--;
+      if (secs <= 0) { location.reload(); }
+      else { if (timer) timer.textContent = 'Refreshing in ' + secs + 's'; }
+    }, 1000);
+  }
+</script>
+{% endblock %}

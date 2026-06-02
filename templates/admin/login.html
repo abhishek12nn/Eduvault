@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport" />
+  <title>EduVault - Login</title>
+  <link rel="stylesheet" href="/static/admin/assets/css/app.min.css" />
+  <link rel="stylesheet" href="/static/admin/assets/css/style.css" />
+  <link rel="stylesheet" href="/static/admin/assets/css/components.css" />
+  <link rel="stylesheet" href="/static/admin/assets/css/custom.css" />
+  <link rel="shortcut icon" type="image/x-icon" href="/static/admin/assets/img/favicon.ico" />
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html,
+    body {
+      height: 100%;
+      background: linear-gradient(135deg, #e8eeff 0%, #f0f4ff 60%, #dce8ff 100%);
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      display: flex;
+      width: 100%;
+      max-width: 850px;
+      min-height: 500px;
+      border-radius: 22px;
+      box-shadow: 0 24px 64px rgba(26, 58, 107, 0.18);
+      overflow: hidden;
+    }
+
+    .panel-left {
+      width: 42%;
+      background: linear-gradient(160deg, #1a3a6b 0%, #2563eb 100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 28px;
+      text-align: center;
+    }
+
+    .panel-left img {
+      width: 120px;
+      height: 120px;
+      margin-bottom: 22px;
+      filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.28));
+    }
+
+    .panel-left .brand-name {
+      font-family: Georgia, serif;
+      font-size: 30px;
+      font-weight: bold;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .panel-left .brand-name .edu {
+      color: #ffffff;
+    }
+
+    .panel-left .brand-name .vault {
+      color: #f59e0b;
+    }
+
+    .panel-left .brand-tag {
+      font-size: 10px;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .panel-left .brand-desc {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      line-height: 1.75;
+      max-width: 190px;
+    }
+
+    .dot-row {
+      display: flex;
+      gap: 7px;
+      margin-top: 26px;
+      align-items: center;
+    }
+
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .dot.on {
+      background: #f59e0b;
+      width: 22px;
+      border-radius: 4px;
+    }
+
+    .panel-right {
+      width: 58%;
+      background: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 52px 48px;
+    }
+
+    .panel-right h2 {
+      font-family: Georgia, serif;
+      font-size: 26px;
+      font-weight: bold;
+      color: #1a3a6b;
+      text-align: center;
+      margin-bottom: 4px;
+    }
+
+    .panel-right .subtitle {
+      text-align: center;
+      font-size: 13px;
+      color: #9aa0b5;
+      margin-bottom: 32px;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #1a3a6b;
+      margin-bottom: 7px;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 11px 15px;
+      border: 1.5px solid #dde3f0;
+      border-radius: 10px;
+      font-size: 14px;
+      color: #333;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      background: #f8faff;
+    }
+
+    .field-group input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+      background: #fff;
+    }
+
+    .field-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .field-row label {
+      margin-bottom: 0;
+    }
+
+    .forgot-link {
+      font-size: 12px;
+      color: #6777ef;
+      text-decoration: none;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    .btn-login {
+      display: block;
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #1a3a6b 0%, #2563eb 100%);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      border: none;
+      border-radius: 11px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-login:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
+    }
+
+    .alert-error {
+      background: #fff0f0;
+      border: 1px solid #f5c6cb;
+      color: #721c24;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 640px) {
+      .login-card {
+        flex-direction: column;
+      }
+
+      .panel-left,
+      .panel-right {
+        width: 100%;
+      }
+
+      .panel-left {
+        padding: 36px 24px;
+      }
+
+      .panel-right {
+        padding: 36px 24px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-wrapper">
+    <div class="login-card">
+
+      <div class="panel-left">
+        <img src="/static/admin/assets/img/eduvault-logo.svg" alt="EduVault Logo">
+        <div class="brand-name">
+          <span class="edu">Edu</span><span class="vault">Vault</span>
+        </div>
+        <div class="brand-tag">Student Management</div>
+        <div class="brand-desc">Your secure academic vault — manage students, results, attendance &amp; more.</div>
+        <div class="dot-row">
+          <div class="dot on"></div>
+          <div class="dot"></div>
+          <div class="dot"></div>
+        </div>
+      </div>
+
+      <div class="panel-right">
+        <h2>Welcome Back 👋</h2>
+        <p class="subtitle">Sign in to your EduVault account</p>
+
+        {% if error %}
+        <div class="alert-error">{{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="{{ url_for('login') }}">
+          <div class="field-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" placeholder="Enter your email" autofocus />
+          </div>
+          <div class="field-group">
+            <div class="field-row">
+              <label for="password">Password</label>
+              <a href="{{ url_for('forgot_password') }}" class="forgot-link">Forgot Password?</a>
+            </div>
+            <input type="password" id="password" name="password" placeholder="Enter your password" />
+          </div>
+          <button type="submit" class="btn-login">Login</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    setTimeout(function () {
+      var a = document.querySelector(".alert-error");
+      if (a) { a.style.transition = "opacity 0.5s"; a.style.opacity = "0"; setTimeout(function () { a.style.display = "none"; }, 500); }
+    }, 3000);
+  </script>
+  <script src="/static/admin/assets/js/app.min.js"></script>
+  <script src="/static/admin/assets/js/scripts.js"></script>
+</body>
+
+</html>

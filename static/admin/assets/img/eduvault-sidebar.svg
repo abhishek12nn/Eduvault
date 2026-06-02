@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 70" width="260" height="70">
+  <defs>
+    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a3a6b"/>
+      <stop offset="100%" style="stop-color:#2563eb"/>
+    </linearGradient>
+    <linearGradient id="goldG" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f59e0b"/>
+      <stop offset="100%" style="stop-color:#fbbf24"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Icon circle -->
+  <circle cx="35" cy="35" r="32" fill="url(#bgGrad)"/>
+  <circle cx="35" cy="35" r="28" fill="none" stroke="#ffffff18" stroke-width="1"/>
+
+  <!-- Mini vault door -->
+  <rect x="14" y="16" width="42" height="38" rx="5" fill="#0f2057" stroke="#f59e0b" stroke-width="1.8"/>
+  <rect x="19" y="21" width="32" height="28" rx="3" fill="#0a174a" stroke="#1e40af" stroke-width="1"/>
+
+  <!-- Book inside vault -->
+  <path d="M21 35 Q27 30 31 35 L31 47 Q27 44 21 47 Z" fill="#ffffff" opacity="0.95"/>
+  <path d="M31 35 Q35 30 47 35 L47 47 Q35 44 31 47 Z" fill="#e8eeff" opacity="0.95"/>
+  <line x1="31" y1="35" x2="31" y2="47" stroke="#c7d2fe" stroke-width="1"/>
+  <line x1="23" y1="39" x2="29" y2="38" stroke="#6777ef" stroke-width="0.8" opacity="0.9"/>
+  <line x1="23" y1="43" x2="29" y2="42" stroke="#6777ef" stroke-width="0.8" opacity="0.9"/>
+  <line x1="33" y1="38" x2="45" y2="38" stroke="#6777ef" stroke-width="0.8" opacity="0.9"/>
+  <line x1="33" y1="42" x2="45" y2="42" stroke="#6777ef" stroke-width="0.8" opacity="0.9"/>
+
+  <!-- Dial -->
+  <circle cx="47" cy="25" r="6" fill="#f59e0b" stroke="#fbbf24" stroke-width="1.2"/>
+  <circle cx="47" cy="25" r="3.5" fill="#1a3a6b"/>
+  <circle cx="47" cy="25" r="1.2" fill="#f59e0b"/>
+  <line x1="47" y1="19" x2="47" y2="21.5" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="47" y1="28.5" x2="47" y2="31" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="41" y1="25" x2="43.5" y2="25" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="50.5" y1="25" x2="53" y2="25" stroke="#fbbf24" stroke-width="1.2" stroke-linecap="round"/>
+  <line x1="47" y1="25" x2="47" y2="22" stroke="#fff" stroke-width="1.2" stroke-linecap="round"/>
+
+  <!-- Handle -->
+  <rect x="11" y="30" width="3" height="9" rx="1.5" fill="url(#goldG)"/>
+
+  <!-- Bolt corners -->
+  <circle cx="20" cy="22" r="1.8" fill="#2563eb" stroke="#f59e0b" stroke-width="0.8"/>
+  <circle cx="54" cy="22" r="1.8" fill="#2563eb" stroke="#f59e0b" stroke-width="0.8"/>
+  <circle cx="20" cy="53" r="1.8" fill="#2563eb" stroke="#f59e0b" stroke-width="0.8"/>
+  <circle cx="54" cy="53" r="1.8" fill="#2563eb" stroke="#f59e0b" stroke-width="0.8"/>
+
+  <!-- Wordmark: Edu -->
+  <text x="80" y="34" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="bold" fill="#1a3a6b" letter-spacing="-0.5">Edu</text>
+  <!-- Wordmark: Vault in gold -->
+  <text x="126" y="34" font-family="Georgia, 'Times New Roman', serif" font-size="26" font-weight="bold" fill="#f59e0b" letter-spacing="-0.5">Vault</text>
+  <!-- Tagline -->
+  <text x="80" y="50" font-family="Arial, sans-serif" font-size="9" fill="#6777ef" letter-spacing="2.5">STUDENT MANAGEMENT</text>
+</svg>

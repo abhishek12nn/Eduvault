@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
+  <title>Student Portal | EduVault</title>
+  <link rel="stylesheet" href="/static/admin/assets/css/app.min.css">
+  <link rel="stylesheet" href="/static/admin/assets/css/style.css">
+  <link rel="stylesheet" href="/static/admin/assets/css/components.css">
+  <link rel="stylesheet" href="/static/admin/assets/css/custom.css">
+  <link rel="shortcut icon" type="image/x-icon" href="/static/admin/assets/img/favicon.ico" />
+
+  <style>
+    /* Keeping your custom Dark Mode CSS exactly as it was */
+    body.dark-mode {
+      background-color: #131517 !important;
+      color: #ffffff !important;
+    }
+
+    .dark-mode p,
+    .dark-mode span,
+    .dark-mode h1,
+    .dark-mode h2,
+    .dark-mode h3,
+    .dark-mode h4,
+    .dark-mode h5,
+    .dark-mode h6,
+    .dark-mode td,
+    .dark-mode th,
+    .dark-mode label,
+    .dark-mode .breadcrumb-item a,
+    .dark-mode .dropdown-item {
+      color: #ffffff !important;
+    }
+
+    .dark-mode .card,
+    .dark-mode .main-sidebar,
+    .dark-mode .navbar,
+    .dark-mode .main-footer {
+      background-color: #1e2125 !important;
+      border: 1px solid #2d3238;
+    }
+
+    .dark-mode .form-control {
+      background-color: #24282c !important;
+      color: #ffffff !important;
+      border: 1px solid #4b545c !important;
+    }
+
+    #dark-mode-toggle {
+      transition: all 0.4s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+
+    body {
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .dark-mode .main-sidebar .sidebar-menu li.active a {
+      background-color: #6777ef !important;
+      color: #fff !important;
+    }
+
+    /* Moon Style (Dark Mode) */
+    .dark-mode #mode-icon {
+      color: #f1c40f !important;
+      /* Moon light yellow */
+      filter: drop-shadow(0 0 8px #f1c40f);
+      /* Glowing effect */
+      transform: rotate(-15deg);
+    }
+
+    /* Sun Style (Light Mode) */
+    #mode-icon {
+      color: #f39c12 !important;
+      /* Sun orange/gold */
+      filter: drop-shadow(0 0 5px #f39c12);
+      transition: transform 0.5s ease;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+    <div class="main-wrapper main-wrapper-1">
+      <div class="navbar-bg"></div>
+
+      <nav class="navbar navbar-expand-lg main-navbar sticky">
+        <div class="form-inline mr-auto">
+          <ul class="navbar-nav mr-3">
+            <li><a href="#" data-toggle="sidebar" class="nav-link nav-link-lg collapse-btn"><i
+                  data-feather="align-justify"></i></a></li>
+            <li><a href="#" class="nav-link nav-link-lg fullscreen-btn"><i data-feather="maximize"></i></a></li>
+            <li>
+              <form class="form-inline mr-auto" action="{{ url_for('search') }}" method="GET">
+                <div class="search-element">
+                  <input class="form-control" type="search" name="q" placeholder="Search students/teachers"
+                    aria-label="Search" data-width="200" value="{{ query if query else '' }}">
+                  <button class="btn" type="submit" title="Search">
+                    <i class="fas fa-search"></i>
+                  </button>
+                </div>
+              </form>
+            </li>
+          </ul>
+        </div>
+
+        <ul class="navbar-nav navbar-right">
+          <li class="dropdown">
+            <a href="javascript:void(0)" id="dark-mode-toggle" class="nav-link nav-link-lg">
+              <i id="mode-icon" class="fas fa-sun"></i>
+            </a>
+          </li>
+
+          <li class="dropdown">
+            <a href="#" data-toggle="dropdown" class="nav-link dropdown-toggle nav-link-lg nav-link-user">
+              <img alt="image" src="/static/admin/assets/img/users/75bbc1c9e3db8b96cb244acd4276d496.jpg"
+                class="user-img-radious-style">
+              <span class="d-sm-none d-lg-inline-block"></span>
+            </a>
+            <div class="dropdown-menu dropdown-menu-right pullDown" style="width: 300px;">
+              <div class="dropdown-title">Hello {{ current_user.display_name if current_user else 'Student' }}</div>
+
+              <div class="px-3 py-2 text-muted">
+                <small><strong>Email:</strong> {{ current_user.email if current_user else session['user'] }}</small><br>
+                {% if current_user and current_user.roll %}
+                <small><strong>Roll Number:</strong> {{ current_user.roll }}</small><br>
+                <small><strong>Semester:</strong> {{ current_user.semester }}</small>
+                {% endif %}
+              </div>
+
+              <div class="dropdown-divider"></div>
+
+              <a href="{{ url_for('student_profile') }}" class="dropdown-item has-icon">
+                <i class="far fa-user"></i> My Profile
+              </a>
+
+              <a href="{{ url_for('settings') }}" class="dropdown-item has-icon">
+                <i class="fas fa-cog"></i> Settings
+              </a>
+
+              <a href="{{ url_for('logout') }}" class="dropdown-item has-icon text-danger">
+                <i class="fas fa-sign-out-alt"></i> Logout
+              </a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="main-sidebar sidebar-style-2">
+        <aside id="sidebar-wrapper">
+          <div class="sidebar-brand" style="padding: 12px 10px; background: #fff;">
+            <a href="#">
+              <img alt="EduVault Logo" src="/static/admin/assets/img/eduvault-sidebar.svg" height="56px" width="auto"
+                style="max-width:200px;" />
+            </a>
+          </div>
+          <ul class="sidebar-menu">
+
+            <li class="menu-header"></li>
+            <li class="{% if request.endpoint == 'student_dashboard' %}active{% endif %}">
+              <a href="{{ url_for('student_dashboard') }}" class="nav-link">
+                <i data-feather="monitor"></i><span>Dashboard</span>
+              </a>
+            </li>
+
+            <li class="menu-header">Academics</li>
+            <li class="{% if request.endpoint == 'my_results' %}active{% endif %}">
+              <a href="{{ url_for('my_results') }}" class="nav-link">
+                <i data-feather="file-text"></i><span>My Results</span>
+              </a>
+            </li>
+            <li class="{% if request.endpoint == 'my_attendance' %}active{% endif %}">
+              <a href="{{ url_for('my_attendance') }}" class="nav-link">
+                <i data-feather="user-check"></i><span>My Attendance</span>
+              </a>
+            </li>
+
+            <li class="menu-header">Resources</li>
+            <li class="{% if request.endpoint == 'my_assignments' %}active{% endif %}">
+              <a href="{{ url_for('my_assignments') }}" class="nav-link">
+                <i data-feather="book"></i><span>Assignments</span>
+              </a>
+            </li>
+
+
+            <li class="menu-header">Account</li>
+            <li class="{% if request.endpoint == 'student_profile' %}active{% endif %}">
+              <a href="{{ url_for('student_profile') }}" class="nav-link">
+                <i data-feather="user"></i><span>My Profile</span>
+              </a>
+            </li>
+            <li class="{% if request.endpoint == 'settings' %}active{% endif %}">
+              <a href="{{ url_for('settings') }}" class="nav-link">
+                <i data-feather="settings"></i><span>Settings</span>
+              </a>
+            </li>
+
+            <li>
+              <a class="nav-link" href="{{ url_for('logout') }}">
+                <i class="fas fa-sign-out-alt"></i> <span>Logout</span>
+              </a>
+            </li>
+          </ul>
+        </aside>
+      </div>
+
+      <div class="main-content">
+        {% block content %}{% endblock %}
+      </div>
+
+      <footer class="main-footer">
+        <div class="footer-left">
+          © 2026 Student Portal | Developed by Abhishek Nishad
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <script src="/static/admin/assets/js/app.min.js"></script>
+  <script src="/static/admin/assets/bundles/apexcharts/apexcharts.min.js"></script>
+  <script src="/static/admin/assets/js/scripts.js"></script>
+  <script src="/static/admin/assets/js/custom.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <script>
+    // Dark Mode Script Logic
+    const toggleBtn = document.getElementById('dark-mode-toggle');
+    const modeIcon = document.getElementById('mode-icon');
+    const body = document.body;
+
+    if (localStorage.getItem('theme') === 'dark') {
+      body.classList.add('dark-mode');
+      modeIcon.classList.replace('fa-sun', 'fa-moon');
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      body.classList.toggle('dark-mode');
+      if (body.classList.contains('dark-mode')) {
+        localStorage.setItem('theme', 'dark');
+        modeIcon.classList.replace('fa-sun', 'fa-moon');
+      } else {
+        localStorage.setItem('theme', 'light');
+        modeIcon.classList.replace('fa-moon', 'fa-sun');
+      }
+    });
+  </script>
+
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

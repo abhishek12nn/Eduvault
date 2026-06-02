@@ -1,0 +1,306 @@
+{% extends "user/student_layout.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>My Examination Results</h1>
+        <div class="section-header-breadcrumb">
+            <div class="breadcrumb-item active"><a href="{{ url_for('student_dashboard') }}">Dashboard</a></div>
+            <div class="breadcrumb-item">Results</div>
+        </div>
+    </div>
+
+    <div class="section-body">
+        <h2 class="section-title">Academic Record</h2>
+        <p class="section-lead">View your performance breakdown by subject and semester.</p>
+
+        <!-- Summary Cards -->
+        <div class="row">
+            <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+                <a href="#detailed-table" style="text-decoration: none; color: inherit;">
+                    <div class="card card-statistic-1" style="transition: transform 0.2s; cursor: pointer;" onmouseover="this.style.transform='scale(1.03)'" onmouseout="this.style.transform='scale(1)'">
+                        <div class="card-icon bg-primary"><i class="fas fa-book"></i></div>
+                        <div class="card-wrap">
+                            <div class="card-header"><h4>Total Subjects</h4></div>
+                            <div class="card-body">{{ results|length }}</div>
+                        </div>
+                    </div>
+                </a>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+                <div class="card card-statistic-1">
+                    <div class="card-icon bg-success"><i class="fas fa-percentage"></i></div>
+                    <div class="card-wrap">
+                        <div class="card-header"><h4>Overall Percentage</h4></div>
+                        <div class="card-body">{{ overall_pct }}%</div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+                <div class="card card-statistic-1">
+                    <div class="card-icon bg-warning"><i class="fas fa-check-double"></i></div>
+                    <div class="card-wrap">
+                        <div class="card-header"><h4>Pass / Fail</h4></div>
+                        <div class="card-body">
+                            {% set passed = [] %}
+                            {% set failed = [] %}
+                            {% for r in results %}
+                                {% if (r.marks_obtained / r.total_marks * 100) >= 40 %}
+                                    {% if passed.append(1) %}{% endif %}
+                                {% else %}
+                                    {% if failed.append(1) %}{% endif %}
+                                {% endif %}
+                            {% endfor %}
+                            {{ passed|length }} / {{ failed|length }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+                <div class="card card-statistic-1">
+                    <div class="card-icon bg-info"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="card-wrap">
+                        <div class="card-header"><h4>Current GPA</h4></div>
+                        <div class="card-body">
+                            {{ latest_performance.gpa if latest_performance else 'N/A' }}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Row -->
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h4>Subject-wise Marks Comparison</h4></div>
+                    <div class="card-body">
+                        <canvas id="marksBarChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header"><h4>Score Distribution (%)</h4></div>
+                    <div class="card-body">
+                        <canvas id="marksRadarChart" height="200"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-header"><h4>GPA Growth Trend</h4></div>
+                    <div class="card-body">
+                        <div id="myGpaChart"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Table -->
+        <div class="row" id="detailed-table">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Detailed Result Table</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-md">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Semester</th>
+                                        <th>Subject</th>
+                                        <th>Exam Type</th>
+                                        <th>Marks Obtained</th>
+                                        <th>Total Marks</th>
+                                        <th>Percentage</th>
+                                        <th>GPA</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for row in results %}
+                                    <tr>
+                                        <td>{{ loop.index }}</td>
+                                        <td>Sem {{ row.semester }}</td>
+                                        <td><strong>{{ row.subject }}</strong></td>
+                                        <td><div class="badge badge-info">{{ row.exam_type }}</div></td>
+                                        <td class="font-weight-bold">{{ row.marks_obtained }}</td>
+                                        <td>{{ row.total_marks }}</td>
+                                        <td>
+                                            {% set percentage = (row.marks_obtained / row.total_marks) * 100 %}
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar {{ 'bg-success' if percentage >= 40 else 'bg-danger' }}" 
+                                                     style="width: {{ percentage }}%">
+                                                    {{ percentage|round(1) }}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-success">{{ row.gpa if row.gpa else 'N/A' }}</span>
+                                        </td>
+                                        <td>
+                                            {% if percentage >= 40 %}
+                                                <div class="badge badge-success">Pass</div>
+                                            {% else %}
+                                                <div class="badge badge-danger">Fail</div>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="8" class="text-center">No results uploaded by teacher yet.</td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    const labels = {{ subject_labels | default([]) | tojson }};
+    const marks = {{ marks_data | default([]) | tojson }};
+    const totals = {{ total_data | default([]) | tojson }};
+    const pctData = marks.map((m, i) => totals[i] > 0 ? Math.round((m / totals[i]) * 100) : 0);
+
+    // Bar Chart: Obtained vs Total
+    new Chart(document.getElementById('marksBarChart'), {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [
+                {
+                    label: 'Obtained',
+                    data: marks,
+                    backgroundColor: 'rgba(103, 119, 239, 0.8)',
+                    borderRadius: 4
+                },
+                {
+                    label: 'Total',
+                    data: totals,
+                    backgroundColor: 'rgba(200, 200, 200, 0.5)',
+                    borderRadius: 4
+                }
+            ]
+        },
+        options: {
+            scales: { y: { beginAtZero: true } },
+            plugins: { legend: { position: 'bottom' } }
+        }
+    });
+
+    // Radar Chart: Score %
+    new Chart(document.getElementById('marksRadarChart'), {
+        type: 'radar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Score %',
+                data: pctData,
+                backgroundColor: 'rgba(103, 119, 239, 0.2)',
+                borderColor: '#6777ef',
+                pointBackgroundColor: '#6777ef',
+                pointRadius: 4
+            }]
+        },
+        options: {
+            scales: {
+                r: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: { stepSize: 20 }
+                }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+
+    // Classic Line Graph with Markers (ApexCharts)
+    var gpaOptions = {
+        series: [{
+            name: 'GPA',
+            data: {{ gpa_values | default([]) | tojson }}
+        }],
+        chart: {
+            height: 300,
+            type: 'line',
+            toolbar: { show: false },
+            zoom: { enabled: false }
+        },
+        colors: ['#38b2ac'], // Teal color matching the reference image
+        dataLabels: {
+            enabled: false
+        },
+        stroke: {
+            curve: 'straight', // Straight lines between points
+            width: 4
+        },
+        markers: {
+            size: 6,
+            colors: ['#38b2ac'],
+            strokeColors: '#fff',
+            strokeWidth: 2,
+            hover: {
+                size: 8
+            }
+        },
+        xaxis: {
+            categories: {{ sem_labels | default([]) | tojson }},
+            axisBorder: { 
+                show: true,
+                color: '#78909C',
+                height: 2
+            },
+            axisTicks: { show: true },
+            labels: {
+                style: {
+                    colors: '#8e8da4',
+                }
+            }
+        },
+        yaxis: {
+            min: 0,
+            max: 10,
+            tickAmount: 5,
+            axisBorder: {
+                show: true,
+                color: '#78909C',
+                width: 2
+            },
+            labels: {
+                style: {
+                    colors: '#8e8da4',
+                },
+                formatter: function (val) { return val.toFixed(1); }
+            }
+        },
+        grid: {
+            show: true,
+            borderColor: 'rgba(142, 141, 164, 0.2)',
+            strokeDashArray: 0,
+            xaxis: {
+                lines: { show: true }
+            },
+            yaxis: {
+                lines: { show: true }
+            }
+        }
+    };
+
+    var gpaChart = new ApexCharts(document.querySelector("#myGpaChart"), gpaOptions);
+    gpaChart.render();
+</script>
+{% endblock %}

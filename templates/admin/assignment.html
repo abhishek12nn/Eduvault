@@ -1,0 +1,119 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Assignments</h1>
+    </div>
+
+    <div class="section-body">
+        <div class="row">
+            <div class="col-12 col-md-5">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Upload New Assignment</h4>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST" action="{{ url_for('upload_assignment') }}" enctype="multipart/form-data">
+                            <div class="form-group">
+                                <label>Assignment Title</label>
+                                <input type="text" name="title" class="form-control" placeholder="e.g. Midterm Project" required>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group col-md-6">
+                                    <label>Subject</label>
+                                    <input type="text" name="subject" class="form-control" placeholder="Math" required>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Semester</label>
+                                    <input type="text" name="semester" class="form-control" placeholder="3" required>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Upload File</label>
+                                <input type="file" name="file" class="form-control" required>
+                                <small class="text-muted">Upload PDF or Document files.</small>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-block">
+                                <i class="fas fa-upload"></i> Upload
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-md-7">
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Active Assignments</h4>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="table-responsive">
+                            <table class="table table-striped table-md">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Subject</th>
+                                        <th>Semester</th>
+                                        <th>Status</th>
+                                        <th>File</th>
+                                        <th class="text-center">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for a in assignments %}
+                                    <tr>
+                                        <td><strong>{{ a.title }}</strong></td>
+                                        <td>{{ a.subject }}</td>
+                                        <td>Sem {{ a.semester }}</td>
+                                        <td>
+                                            {% if a.status == 'Pending' %}
+                                                <div class="badge badge-warning">Pending</div>
+                                            {% elif a.status == 'Completed' %}
+                                                <div class="badge badge-success">Completed</div>
+                                            {% else %}
+                                                <div class="badge badge-info">{{ a.status }}</div>
+                                            {% endif %}
+                                        </td>
+                                        <td>
+                                            <a href="{{ url_for('static', filename='uploads/' + a.filename) }}" class="btn btn-outline-info btn-sm" target="_blank">
+                                                <i class="fas fa-eye"></i> View
+                                            </a>
+                                        </td>
+                                        <td class="text-center">
+                                            <div class="dropdown d-inline">
+                                                <button class="btn btn-secondary btn-sm dropdown-toggle" type="button" id="dropdownMenuButton" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                                                    Manage
+                                                </button>
+                                                <div class="dropdown-menu">
+                                                    <a class="dropdown-item has-icon text-primary" href="{{ url_for('view_submissions', id=a.id) }}">
+                                                        <i class="fas fa-users"></i> View Submissions
+                                                    </a>
+                                                    {% if a.status == 'Pending' %}
+                                                    <form method="POST" action="{{ url_for('complete_assignment', id=a.id) }}">
+                                                        <button class="dropdown-item has-icon text-success"><i class="fas fa-check"></i> Complete</button>
+                                                    </form>
+                                                    {% endif %}
+                                                    <form method="POST" action="{{ url_for('delete_assignment', id=a.id) }}">
+                                                        <button class="dropdown-item has-icon text-danger" onclick="return confirm('Delete this assignment?')"><i class="fas fa-trash"></i> Delete</button>
+                                                    </form>
+                                                </div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% if not assignments %}
+                                    <tr>
+                                        <td colspan="5" class="text-center p-4">No assignments uploaded yet.</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

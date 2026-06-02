@@ -1,0 +1,210 @@
+{% extends "admin/layout.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>My Profile</h1>
+        <div class="section-header-breadcrumb">
+            <div class="breadcrumb-item active"><a href="{{ url_for('dashboard') }}">Dashboard</a></div>
+            <div class="breadcrumb-item">Profile</div>
+        </div>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+    {% for category, message in messages %}
+    <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle mr-1"></i> {{ message }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>
+    </div>
+    {% endfor %}
+    {% endif %}
+    {% endwith %}
+
+    <div class="section-body">
+        <h2 class="section-title">Hi, {{ profile.name if profile and profile.name else 'User' }}!</h2>
+        <p class="section-lead">Manage your profile information and view your overview stats.</p>
+
+        <div class="row mt-sm-4">
+            <!-- Left: Profile Card -->
+            <div class="col-12 col-md-12 col-lg-4">
+                <div class="card profile-widget">
+                    <div class="profile-widget-header">
+                        <img alt="image" src="/static/admin/assets/img/users/75bbc1c9e3db8b96cb244acd4276d496.jpg"
+                            class="rounded-circle profile-widget-picture"
+                            style="width: 100px; height: 100px; object-fit: cover;">
+                        <div class="profile-widget-items">
+                            <div class="profile-widget-item">
+                                <div class="profile-widget-item-label">Students</div>
+                                <div class="profile-widget-item-value">{{ total_students }}</div>
+                            </div>
+                            <div class="profile-widget-item">
+                                <div class="profile-widget-item-label">Assignments</div>
+                                <div class="profile-widget-item-value">{{ total_assignments }}</div>
+                            </div>
+                            <div class="profile-widget-item">
+                                <div class="profile-widget-item-label">Courses</div>
+                                <div class="profile-widget-item-value">{{ total_courses }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="profile-widget-description pb-0">
+                        <div class="profile-widget-name">
+                            {{ profile.name if profile and profile.name else 'Set Your Name' }}
+                            <div class="text-muted d-inline font-weight-normal">
+                                <div class="slash"></div>
+                                {{ 'Teacher' if session.get('role') == 'teacher' else 'Administrator' }}
+                            </div>
+                        </div>
+                        <p>Welcome to your profile page. You can edit your information below.</p>
+                    </div>
+                    <div class="card-footer text-center pt-0">
+                        <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-sm">
+                            <i class="fas fa-arrow-left mr-1"></i> Back to Dashboard
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Stats -->
+                <div class="card card-statistic-1">
+                    <div class="card-icon bg-primary"><i class="fas fa-users"></i></div>
+                    <div class="card-wrap">
+                        <div class="card-header">
+                            <h4>Total Students</h4>
+                        </div>
+                        <div class="card-body">{{ total_students }}</div>
+                    </div>
+                </div>
+                <div class="card card-statistic-1">
+                    <div class="card-icon bg-warning"><i class="fas fa-book"></i></div>
+                    <div class="card-wrap">
+                        <div class="card-header">
+                            <h4>Assignments</h4>
+                        </div>
+                        <div class="card-body">{{ total_assignments }}</div>
+                    </div>
+                </div>
+                <div class="card card-statistic-1">
+                    <div class="card-icon bg-success"><i class="fas fa-graduation-cap"></i></div>
+                    <div class="card-wrap">
+                        <div class="card-header">
+                            <h4>Courses</h4>
+                        </div>
+                        <div class="card-body">{{ total_courses }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Profile View + Edit Form -->
+            <div class="col-12 col-md-12 col-lg-8">
+                <!-- Current Info Display -->
+                <div class="card">
+                    <div class="card-header">
+                        <h4>Current Profile Information</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="text-muted mb-1"><i class="fas fa-user mr-2"></i>Full Name</label>
+                                <p class="font-weight-bold" style="font-size: 1.05rem;">
+                                    {{ profile.name if profile and profile.name else '⚠️ Not set yet — Fill the form
+                                    below' }}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted mb-1"><i class="fas fa-envelope mr-2"></i>Email Address</label>
+                                <p class="font-weight-bold" style="font-size: 1.05rem;">
+                                    {{ profile.email if profile else session['user'] }}
+                                </p>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="text-muted mb-1"><i class="fas fa-phone mr-2"></i>Phone Number</label>
+                                <p class="font-weight-bold" style="font-size: 1.05rem;">
+                                    {{ profile.phone if profile and profile.phone else 'Not provided' }}
+                                </p>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="text-muted mb-1"><i class="fas fa-venus-mars mr-2"></i>Gender</label>
+                                <p class="font-weight-bold" style="font-size: 1.05rem;">
+                                    {% if profile and profile.gender %}
+                                    <span class="badge badge-{{ 'primary' if profile.gender == 'Male' else 'info' }}"
+                                        style="font-size: 0.9rem;">
+                                        {{ profile.gender }}
+                                    </span>
+                                    {% else %}
+                                    Not provided
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <label class="text-muted mb-1"><i class="fas fa-user-shield mr-2"></i>Role</label>
+                                <p>
+                                    <span class="badge badge-success" style="font-size: 0.9rem;">
+                                        {{ 'Teacher' if session.get('role') == 'teacher' else 'Administrator' }}
+                                    </span>
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Edit Profile Form -->
+                <div class="card">
+                    <div class="card-header">
+                        <h4><i class="fas fa-edit mr-2"></i>Edit Profile</h4>
+                    </div>
+                    <div class="card-body">
+                        <form action="{{ url_for('teacher_profile') }}" method="POST">
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label for="name">Full Name <span class="text-danger">*</span></label>
+                                    <input id="name" type="text" class="form-control" name="name"
+                                        value="{{ profile.name if profile and profile.name else '' }}"
+                                        placeholder="Enter your full name" required>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Email Address</label>
+                                    <input type="email" class="form-control"
+                                        value="{{ profile.email if profile else session['user'] }}" disabled>
+                                    <small class="text-muted">Email cannot be changed.</small>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label for="phone">Phone Number</label>
+                                    <input id="phone" type="text" class="form-control" name="phone"
+                                        value="{{ profile.phone if profile and profile.phone else '' }}"
+                                        placeholder="Enter your phone number">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="gender">Gender</label>
+                                    <select id="gender" class="form-control" name="gender">
+                                        <option value="">-- Select --</option>
+                                        <option value="Male" {{ 'selected' if profile and profile.gender=='Male' }}>Male
+                                        </option>
+                                        <option value="Female" {{ 'selected' if profile and profile.gender=='Female' }}>
+                                            Female</option>
+                                        <option value="Other" {{ 'selected' if profile and profile.gender=='Other' }}>
+                                            Other</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <button type="submit" class="btn btn-primary btn-lg btn-block">
+                                <i class="fas fa-save mr-1"></i> Save Changes
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

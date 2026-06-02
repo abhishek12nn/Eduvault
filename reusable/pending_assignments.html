@@ -1,0 +1,27 @@
+<!-- {% extends "admin/layout.html" %}
+{% block content %}
+<section class="section">
+    <div class="section-header"><h1>Pending Assignments</h1></div>
+    <div class="card">
+        <div class="card-body p-0">
+            <table class="table table-striped">
+                <thead><tr><th>Title</th><th>Subject</th><th>Class</th><th>Action</th></tr></thead>
+                <tbody>
+                    {% for a in assignments %}
+                    <tr>
+                        <td>{{ a.title }}</td>
+                        <td>{{ a.subject }}</td>
+                        <td>{{ a.class }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('complete_assignment', id=a.id) }}" style="display:inline;">
+                                <button class="btn btn-success btn-sm">Mark Complete</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %} -->

@@ -1,0 +1,36 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Student Performance Overview</h1>
+    </div>
+    <div class="card">
+        <div class="card-body">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Student Name</th>
+                        <th>Cumulative GPA</th>
+                        <th>Behavior Rating</th>
+                        <th>Teacher Remarks</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in performances %}
+                    <tr>
+                        <td>{{ p.name }}</td>
+                        <td><div class="badge badge-primary">{{ p.gpa }}</div></td>
+                        <td>
+                            <span class="badge {{ 'badge-success' if p.behavior_rating == 'Excellent' else 'badge-warning' }}">
+                                {{ p.behavior_rating }}
+                            </span>
+                        </td>
+                        <td>{{ p.teacher_remarks }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,127 @@
+<!-- {% extends "admin/layout.html" %} 
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Teachers Management</h1>
+    </div>
+
+    <div class="section-body">
+        <div class="card">
+            <div class="card-header">
+                <h4>Teachers Table</h4>
+            </div>
+
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover text-center">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Email</th>
+                                <th>Password</th>
+                                <th>Phone</th>
+                                <th>Gender</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for teacher in teachers %}
+                            <tr>
+                                <td>{{ teacher.name }}</td>
+                                <td>{{ teacher.email }}</td>
+                                <td><code>{{ teacher.password }}</code></td>
+                                <td>{{ teacher.phone }}</td>
+                                <td>
+                                    <span class="badge {% if teacher.gender == 'Male' %}badge-primary{% else %}badge-info{% endif %}">
+                                        {{ teacher.gender }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button type="button" class="btn btn-primary btn-sm" data-toggle="modal" data-target="#editTeacherModal"
+                                        onclick="fillTeacherEditForm('{{ teacher.id }}', '{{ teacher.name }}', '{{ teacher.email }}', '{{ teacher.password }}', '{{ teacher.phone }}', '{{ teacher.gender }}')">
+                                        <i class="fas fa-edit"></i> Edit
+                                    </button>
+
+                                    <form action="{{ url_for('delete_teacher', id=teacher.id) }}" method="POST" style="display: inline">
+                                        <button type="submit" class="btn btn-danger btn-sm" onclick="return confirm('Are you sure you want to delete this teacher?');">
+                                            <i class="fas fa-trash"></i> Delete
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="modal fade" id="editTeacherModal" tabindex="-1" role="dialog">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form method="POST" id="editTeacherForm">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit Teacher Details</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label>Full Name</label>
+                        <input type="text" name="name" id="editTeacherName" class="form-control" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Email Address</label>
+                        <input type="email" name="email" id="editTeacherEmail" class="form-control" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="text" name="password" id="editTeacherPassword" class="form-control" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Phone Number</label>
+                        <input type="text" name="phone" id="editTeacherPhone" class="form-control" required />
+                    </div>
+
+                    <div class="form-group">
+                        <label>Gender</label>
+                        <select name="gender" id="editTeacherGender" class="form-control">
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="modal-footer bg-whitesmoke br">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-success">Update Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    function fillTeacherEditForm(id, name, email, password, phone, gender) {
+        // This ensures the form submits to the correct ID
+        document.getElementById("editTeacherForm").action = "/edit_teacher/" + id;
+
+        document.getElementById("editTeacherName").value = name;
+        document.getElementById("editTeacherEmail").value = email;
+        document.getElementById("editTeacherPassword").value = password;
+        document.getElementById("editTeacherPhone").value = phone;
+        document.getElementById("editTeacherGender").value = gender;
+    }
+</script>
+{% endblock %} -->

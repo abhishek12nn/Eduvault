@@ -1,0 +1,94 @@
+{% extends "admin/layout.html" %}
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Daily Attendance System</h1>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+            <div class="card card-statistic-1">
+                <div class="card-icon bg-success"><i class="fas fa-user-check"></i></div>
+                <div class="card-wrap">
+                    <div class="card-header"><h4>Present</h4></div>
+                    <div class="card-body">{{ present_count }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6 col-12">
+            <div class="card card-statistic-1">
+                <div class="card-icon bg-danger"><i class="fas fa-user-times"></i></div>
+                <div class="card-wrap">
+                    <div class="card-header"><h4>Absent</h4></div>
+                    <div class="card-body">{{ absent_count }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="form-group">
+                <label>Filter by Date</label>
+                <form id="dateFilterForm" method="GET" action="{{ url_for('attendance_table') }}">
+                    <input type="date" name="date" class="form-control" value="{{ today }}" onchange="this.form.submit()">
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="section-body">
+        <form action="{{ url_for('save_bulk_attendance') }}" method="POST">
+            <input type="hidden" name="attn_date" value="{{ today }}">
+
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4>Attendance Record for: {{ today }}</h4>
+                            <div class="card-header-action">
+                                <button type="submit" class="btn btn-primary btn-lg">
+                                    <i class="fas fa-save"></i> Submit All Attendance
+                                </button>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table table-striped" id="table-1">
+                                    <thead>
+                                        <tr>
+                                            <th>Roll No</th>
+                                            <th>Student Name</th>
+                                            <th class="text-center">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for row in attendance %}
+                                        <tr>
+                                            <td>{{ row.roll }}</td>
+                                            <td>{{ row.name }}</td>
+                                            <td class="text-center">
+                                                <div class="selectgroup selectgroup-pills">
+                                                    <label class="selectgroup-item">
+                                                        <input type="radio" name="status_{{ row.id }}" value="Present" class="selectgroup-input" {{ 'checked' if row.status == 'Present' }}>
+                                                        <span class="selectgroup-button selectgroup-button-icon" title="Present"><i class="fas fa-check"></i></span>
+                                                    </label>
+                                                    <label class="selectgroup-item">
+                                                        <input type="radio" name="status_{{ row.id }}" value="Absent" class="selectgroup-input" {{ 'checked' if row.status == 'Absent' }}>
+                                                        <span class="selectgroup-button selectgroup-button-icon" title="Absent"><i class="fas fa-times"></i></span>
+                                                    </label>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP - Student Portal</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3f37c9;
+            --bg: #f8faff;
+            --text: #2d3436;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .auth-container {
+            background: white;
+            padding: 3rem;
+            border-radius: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            position: relative;
+        }
+
+        .auth-container i.fa-shield-halved {
+            font-size: 3rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            animation: pulse-shield 2s infinite;
+        }
+
+        @keyframes pulse-shield {
+            0% { transform: scale(1); opacity: 0.8; }
+            50% { transform: scale(1.1); opacity: 1; }
+            100% { transform: scale(1); opacity: 0.8; }
+        }
+
+        h2 {
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.5rem;
+        }
+
+        p {
+            color: #636e72;
+            margin-bottom: 2rem;
+            font-size: 0.95rem;
+        }
+
+        .form-control {
+            border: 2px solid #edf2f7;
+            border-radius: 12px;
+            padding: 1rem;
+            font-size: 1.5rem;
+            letter-spacing: 0.5rem;
+            text-align: center;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(67, 97, 238, 0.1);
+        }
+
+        .btn-verify {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border: none;
+            border-radius: 12px;
+            padding: 1rem;
+            width: 100%;
+            font-weight: 600;
+            color: white;
+            margin-top: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-verify:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(67, 97, 238, 0.3);
+            color: white;
+        }
+
+        .resend-link {
+            display: block;
+            margin-top: 1.5rem;
+            color: #636e72;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .resend-link:hover {
+            color: var(--primary);
+        }
+
+        .flash-messages {
+            position: absolute;
+            top: 10px;
+            left: 0;
+            right: 0;
+            z-index: 10;
+        }
+
+        .alert {
+            border-radius: 10px;
+            font-size: 0.85rem;
+            margin: 0 1.5rem 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="auth-container">
+        <!-- Flash Messages -->
+        <div class="flash-messages">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+              {% if messages %}
+                {% for category, message in messages %}
+                  <div class="alert alert-{{ category if category != 'danger' else 'danger' }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+            {% endwith %}
+        </div>
+
+        <i class="fa-solid fa-shield-halved"></i>
+        <h2>Verification Code</h2>
+        <p>Please enter the 6-digit code we've displayed for your account security.</p>
+
+        <form method="POST" action="{{ url_for('verify_otp') }}">
+            <div class="mb-3">
+                <input type="text" 
+                       name="otp" 
+                       class="form-control" 
+                       placeholder="000000" 
+                       maxlength="6" 
+                       required 
+                       autofocus 
+                       autocomplete="one-time-code">
+            </div>
+            
+            <button type="submit" class="btn btn-verify">
+                Verify & Continue
+            </button>
+        </form>
+
+        <div class="mt-4" id="resend-container">
+            <span id="timer-text" class="text-secondary small">Didn't receive code? Resend in <b id="countdown">30</b>s</span>
+            <a href="{{ url_for('resend_otp') }}" id="resend-btn" class="resend-link d-none" style="margin-top: 0; display: inline !important;">
+                Resend OTP
+            </a>
+        </div>
+
+        <a href="{{ url_for('login') }}" class="resend-link mt-3">
+            <i class="fa-solid fa-arrow-left me-1"></i> Back to login
+        </a>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Restrict input to numbers only
+        document.querySelector('input[name="otp"]').addEventListener('input', function (e) {
+            this.value = this.value.replace(/[^0-9]/g, '');
+        });
+
+        // OTP Resend Timer
+        let timeLeft = 30;
+        const countdownElem = document.getElementById('countdown');
+        const timerText = document.getElementById('timer-text');
+        const resendBtn = document.getElementById('resend-btn');
+
+        const timer = setInterval(() => {
+            if(timeLeft <= 0) {
+                clearInterval(timer);
+                timerText.classList.add('d-none');
+                resendBtn.classList.remove('d-none');
+            } else {
+                countdownElem.textContent = timeLeft;
+            }
+            timeLeft -= 1;
+        }, 1000);
+    </script>
+</body>
+</html>

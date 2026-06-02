@@ -1,0 +1,80 @@
+<!-- {% extends "admin/layout.html" %}
+
+{% block content %}
+<section class="section">
+    <div class="section-header">
+        <h1>Student Registration</h1>
+        <div class="section-header-breadcrumb">
+            <div class="breadcrumb-item active"><a href="{{ url_for('dashboard') }}">Dashboard</a></div>
+        </div>
+    </div>
+
+    <div class="section-body">
+        <h2 class="section-title">New Academic Enrollment</h2>
+        <p class="section-lead">Fill in the details below to add a student to the system for the current academic year.</p>
+
+        <div class="row">
+            <div class="col-12 col-md-8 col-lg-8">
+                <div class="card">
+                    <form action="{{ url_for('add_student') }}" method="POST" class="needs-validation" novalidate="">
+                        <div class="card-header">
+                            <h4>Student Details</h4>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label>Full Name</label>
+                                    <input type="text" name="name" class="form-control" required="">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Roll Number</label>
+                                    <input type="text" name="roll" class="form-control" required="">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label>Email</label>
+                                    <input type="email" name="email" class="form-control" required="">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Gender</label>
+                                    <select name="gender" class="form-control">
+                                        <option value="Male">Male</option>
+                                        <option value="Female">Female</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="form-group col-md-6">
+                                    <label>Class</label>
+                                    <input type="text" name="class" class="form-control" required="" placeholder="e.g. 10-A">
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label>Password</label>
+                                    <input type="password" name="password" class="form-control" required="">
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label>Subject/Stream</label>
+                                <input type="text" name="subject" class="form-control" required="">
+                            </div>
+
+                            <div class="form-group mb-0">
+                                <label>Extra Remarks (Optional)</label>
+                                <textarea name="remarks" class="form-control"></textarea>
+                            </div>
+                        </div>
+                        <div class="card-footer text-right">
+                            <button type="submit" class="btn btn-primary">Register Student</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %} -->
